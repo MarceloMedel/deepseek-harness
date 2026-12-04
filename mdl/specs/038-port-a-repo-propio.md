@@ -1,8 +1,8 @@
 # SPEC-038 — Port a un repositorio propio con la versión simplificada en uso
 
-Estado: Borrador
+Estado: En implementación
 Fase: 38
-Commit base: 7a230a895b
+Commit base: a5ae147ce1
 
 ## Objetivo
 
@@ -110,7 +110,7 @@ Ocho fases, cada una con criterio de salida verificable. El port se hace en el r
 
 El corte se hace en paralelo, con el proyecto Compose nuevo sobre un puerto propio y una copia de los volúmenes, para que la instancia viva no se entere de un fallo.
 
-1. Registrar el estado: SHA del checkout vivo, IDs de imagen y el backup más reciente.
+1. Registrar el estado del despliegue vivo: SHA del checkout que ejecuta la imagen, IDs de `mdl-harness:local`, nombres y tamaño de los volúmenes `mdl-harness_mdl-dsh-home`, `mdl-harness_mdl-workspace` y `mdl-harness_searxng-cache`, y el backup más reciente con su manifiesto.
 2. Etiquetar la imagen actual como `mdl-harness:prev` para que el rollback exista de verdad.
 3. Construir la imagen del repositorio nuevo como `mdl-harness:port` sin tocar `mdl-harness:local`.
 4. Copiar los volúmenes con `backup.sh` y restaurarlos en un par de volúmenes de ensayo.
@@ -129,10 +129,15 @@ Se completa durante la implementación, fase por fase. Registra fecha, entorno, 
 
 | Comprobación | Resultado | Evidencia |
 |---|---|---|
-| Pendiente | No ejecutada | Pendiente |
+| Fase 0 — tres commits locales empujados | Ejecutada el 2026-12-04 | `git rev-list --left-right --count origin/main...main` = `0 0`; `origin/main` y `main` en `a5ae147ce1` |
+| Fase 0 — `informes/` y `pruebas-imagenes/` borrados | Ejecutada el 2026-12-04 | `git status --porcelain -uall` sin entradas; ningún archivo del repositorio los referenciaba |
+| Fase 0 — hook `pre-push` (typecheck) en verde | Ejecutada el 2026-12-04 | `✓ typecheck (41.17 seconds)` y `(27.41 seconds)` en los dos pushes |
+| Fase 0 — nombre del repositorio destino disponible | Ejecutada el 2026-12-04 | `gh repo view MarceloMedel/mdl-harness` responde que no existe; el único repositorio coincidente es `deepseek-harness` (público) |
+| Fase 0 — estado del despliegue vivo registrado | No ejecutada | El entorno de desarrollo no tiene `docker` ni `ssh`: los valores declarados se leen del compose, y los reales se capturan en el VPS con las órdenes del paso 1 del runbook |
+| Fase 0 — backup más reciente verificado | No ejecutada | Depende de la anterior; se verifica con `ls -l /srv/backups/mdl-harness` y la lectura del `.manifest` |
 
 ## Resultado y pendientes
 
-- Resultado: pendiente.
-- Pendientes o excepciones aceptadas: ninguno por defecto.
-- Decisión de salida: pendiente de aprobación para iniciar la Fase 0.
+- Resultado: Fase 0 completada en lo que el entorno de desarrollo permite. El árbol queda limpio, `main` y `origin/main` coinciden en `a5ae147ce1`, y el nombre del repositorio destino está libre. Dos comprobaciones de la fase —la inspección del despliegue vivo y la verificación del backup— requieren el VPS y quedan pendientes: se ejecutan al empezar la Fase 6, que es cuando el runbook las necesita.
+- Pendientes o excepciones aceptadas: el entorno de desarrollo no alcanza el VPS; no hay `docker` ni `ssh`. La captura del estado real del despliegue se hace allí, antes de etiquetar la imagen, de modo que ningún paso del runbook dependa de un valor inventado aquí.
+- Decisión de salida: la Fase 1 puede iniciar. El repositorio destino será `MarceloMedel/mdl-harness`, privado.

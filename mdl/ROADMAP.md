@@ -43,7 +43,7 @@ Este documento define orden, dependencias y estado. Las reglas permanentes y el 
 | 35 | Shell del workspace en la GUI | [SPEC-035](specs/035-shell-workspace-gui.md) | Validada |
 | 36 | Descarga de los artefactos generados | [SPEC-036](specs/036-descarga-artefactos.md) | Validada |
 | 37 | Formatos de imagen que el despliegue declara | [SPEC-037](specs/037-formatos-imagen-por-despliegue.md) | En implementación |
-| 38 | Port a un repositorio propio con la versión simplificada en uso | [SPEC-038](specs/038-port-a-repo-propio.md) | Borrador |
+| 38 | Port a un repositorio propio con la versión simplificada en uso | [SPEC-038](specs/038-port-a-repo-propio.md) | En implementación |
 
 ## Dependencias
 
