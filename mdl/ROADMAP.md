@@ -43,6 +43,7 @@ Este documento define orden, dependencias y estado. Las reglas permanentes y el 
 | 35 | Shell del workspace en la GUI | [SPEC-035](specs/035-shell-workspace-gui.md) | Validada |
 | 36 | Descarga de los artefactos generados | [SPEC-036](specs/036-descarga-artefactos.md) | Validada |
 | 37 | Formatos de imagen que el despliegue declara | [SPEC-037](specs/037-formatos-imagen-por-despliegue.md) | En implementación |
+| 38 | Port a un repositorio propio con la versión simplificada en uso | [SPEC-038](specs/038-port-a-repo-propio.md) | Borrador |
 
 ## Dependencias
 
@@ -74,6 +75,7 @@ Este documento define orden, dependencias y estado. Las reglas permanentes y el 
 - La Fase 35 no depende de ninguna anterior: reutiliza el ejecutor bash y la política de sandbox que ya están en producción, y nace de un prototipo dinámico ya validado en la GUI. Se valida sobre el perfil de preview, sin sustituir la instancia viva.
 - La Fase 36 parte de las Fases 22 y 23 (extiende los dos visores que esas fases dejaron) y no añade rutas ni filas de composición: se valida con los `check.mjs` de los dos bundles y la descarga real en el teléfono.
 - La Fase 37 no depende de ninguna anterior y nace de una sesión perdida: cierra la asimetría entre los formatos que el almacén sabe decodificar y los que el endpoint acepta, con una declaración en la capa de parche del perfil y una compuerta en la admisión. Se valida con los tests de los cuatro paquetes y la imagen reconstruida.
+- La Fase 38 no depende de ninguna anterior y cierra la línea del fork: mueve el producto a un repositorio propio con la base de upstream congelada, el perfil `web` como único arranque y los siete plugins como miembros del workspace. Se valida con el build desde un clon limpio y con el despliegue de `dsh.devmedel.com` corriendo desde el repositorio nuevo, validado antes del corte sobre una copia de los volúmenes.
 
 ## Próxima acción
 
