@@ -22,7 +22,7 @@ El contenedor llega a Ollama por `host.docker.internal:host-gateway`; `ufw` del 
 
 Modelo principal: `deepseek-v4.1-flash:cloud`. Alternativo: `gemma4:cloud`. Ninguno requiere credencial en la configuración.
 
-Para cambiar de modelo, editá `$DSH_HOME/settings.yaml` dentro del volumen o usá la página de modelos desde loopback. El archivo se recarga en caliente.
+Para cambiar de modelo, edita `$DSH_HOME/settings.yaml` dentro del volumen o usa la página de modelos desde loopback. El archivo se recarga en caliente.
 
 `input` es una declaración, no una detección: pi-ai no trae un proveedor `ollama` en su catálogo, así que un modelo que no la declare resuelve a `[text]` y toda imagen se rechaza antes de salir. Los cuatro filtros —construcción del mensaje, servicio de adjuntos, admisión del host y `read_image`— consultan ese mismo dato, así que un modelo con visión necesita `input: [ text, image ]` declarado en el YAML; la página de modelos de la GUI sólo expone `contextWindow` y `maxTokens`. Se comprueba con `read_image` sobre un PNG: la imagen tiene que llegar al contexto, no basta con que la herramienta no falle.
 
@@ -39,7 +39,7 @@ La fila base no declara `config`, así que el parche no reemplaza nada. La polí
 
 ## Proyectos del host
 
-El contenedor monta `${MDL_PROJECTS_DIR:-/srv/projects}` en la misma ruta absoluta, en lectura-escritura. Si la ruta no existe, Docker la crea como `root` y el agente no podrá escribir hasta corregir el dueño. Para trabajar sobre un proyecto, abrí la GUI por loopback (`ssh -L 3081:127.0.0.1:3081 USUARIO@VPS`), creá una sesión y elegí la carpeta con el selector; el sandbox confina las escrituras a ese workspace.
+El contenedor monta `${MDL_PROJECTS_DIR:-/srv/projects}` en la misma ruta absoluta, en lectura-escritura. Si la ruta no existe, Docker la crea como `root` y el agente no podrá escribir hasta corregir el dueño. Para trabajar sobre un proyecto, abre la GUI por loopback (`ssh -L 3081:127.0.0.1:3081 USUARIO@VPS`), crea una sesión y elige la carpeta con el selector; el sandbox confina las escrituras a ese workspace.
 
 `/srv/projects/secrets` es `root:root` modo 700 y el usuario `node` no puede leerlo por defecto aunque el directorio padre esté montado. La lectura se concede **por app** con ACL POSIX para el uid 1000 (`sudo mdl-secrets grant <app>`; fuente y política en `/srv/projects/_infra/secrets/`, copia instalada `/usr/local/sbin/mdl-secrets`). Hoy está concedida `pipay-sii`; `personal-suite` y `gateway` no. Un solo contenedor atiende todas las sesiones, así que cualquier sesión puede leer los secretos de una app concedida: concedé sólo lo necesario y revocá al terminar. Una sesión con `danger-full-access` sí podría escribir en cualquier punto del montaje.
 
