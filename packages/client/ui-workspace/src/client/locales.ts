@@ -98,7 +98,7 @@ export const es = {
   'search.pending':                'Buscando en el historial de sesiones…',
   'search.unavailable':            'La búsqueda de contenido no está disponible por ahora. Se muestran coincidencias por nombre.',
   'search.noMatches':              'Ninguna sesión coincide',
-  'search.hasMore':                'Se muestran los primeros {n} resultados. Acotá la búsqueda.',
+  'search.hasMore':                'Se muestran los primeros {n} resultados. Acota la búsqueda.',
   'menu.addWorkspace':             'Agregar espacio de trabajo…',
   'picker.loading':                'Cargando espacios de trabajo…',
   'conflict.named':                'Ya existe un espacio de trabajo llamado “{name}”.',

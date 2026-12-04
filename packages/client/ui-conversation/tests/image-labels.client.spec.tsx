@@ -41,9 +41,9 @@ describe('attachment rejection copy', () => {
   })
 
   it('maps user-solvable reasons to limit-naming copy', () => {
-    expect(attachmentErrorText(t, 'MODEL_DOES_NOT_SUPPORT_IMAGES')).toBe('El modelo actual no admite imágenes; cambiá a un modelo que sí')
+    expect(attachmentErrorText(t, 'MODEL_DOES_NOT_SUPPORT_IMAGES')).toBe('El modelo actual no admite imágenes; cambia a un modelo que sí')
     expect(attachmentErrorText(t, 'SUBAGENT_IMAGE_UNSUPPORTED')).toBe('Las sesiones de subagentes todavía no admiten imágenes')
-    expect(attachmentErrorText(t, 'IMAGE_TOO_MANY_PIXELS')).toBe('La resolución de la imagen es demasiado alta; comprimila y volvé a intentar')
+    expect(attachmentErrorText(t, 'IMAGE_TOO_MANY_PIXELS')).toBe('La resolución de la imagen es demasiado alta; comprímela y vuelve a intentar')
     expect(attachmentErrorText(t, 'INVALID_IMAGE')).toBe('El formato de imagen no está admitido; conviértela a un formato admitido y vuelve a intentar')
     expect(attachmentErrorText(t, 'IMAGE_TYPE_MISMATCH')).toBe('El formato de imagen no está admitido; conviértela a un formato admitido y vuelve a intentar')
     expect(attachmentErrorText(t, 'IMAGE_TYPE_NOT_ACCEPTED', limits)).toBe('Solo se admiten imágenes PNG')
@@ -52,15 +52,15 @@ describe('attachment rejection copy', () => {
     expect(attachmentErrorText(enT, 'IMAGE_TYPE_NOT_ACCEPTED', limits)).toBe('Only PNG images are supported')
     expect(attachmentErrorText(t, 'TOO_MANY_IMAGES', limits)).toBe('Un mensaje puede incluir hasta 20 imágenes')
     expect(attachmentErrorText(t, 'IMAGE_TOO_LARGE', limits)).toBe('Cada imagen debe pesar menos de 5MB')
-    expect(attachmentErrorText(t, 'IMAGES_TOO_LARGE', limits)).toBe('Las imágenes superan 100MB en total; quitá algunas y volvé a intentar')
+    expect(attachmentErrorText(t, 'IMAGES_TOO_LARGE', limits)).toBe('Las imágenes superan 100MB en total; quita algunas y vuelve a intentar')
     expect(attachmentErrorText(enT, 'TOO_MANY_IMAGES', limits)).toBe('A message can include up to 20 images')
   })
 
   it('folds unknown reasons and limit reasons without projected limits into the send-failed line', () => {
-    expect(attachmentErrorText(t, 'INVALID_IMAGE_BASE64')).toBe('Falló el envío de imágenes (INVALID_IMAGE_BASE64); agregalas de nuevo y reintentá')
-    expect(attachmentErrorText(t, 'TOO_MANY_IMAGES')).toBe('Falló el envío de imágenes (TOO_MANY_IMAGES); agregalas de nuevo y reintentá')
-    expect(attachmentErrorText(t, 'IMAGE_TOO_LARGE')).toBe('Falló el envío de imágenes (IMAGE_TOO_LARGE); agregalas de nuevo y reintentá')
-    expect(attachmentErrorText(t, 'IMAGES_TOO_LARGE')).toBe('Falló el envío de imágenes (IMAGES_TOO_LARGE); agregalas de nuevo y reintentá')
+    expect(attachmentErrorText(t, 'INVALID_IMAGE_BASE64')).toBe('Falló el envío de imágenes (INVALID_IMAGE_BASE64); agrégalas de nuevo y reintenta')
+    expect(attachmentErrorText(t, 'TOO_MANY_IMAGES')).toBe('Falló el envío de imágenes (TOO_MANY_IMAGES); agrégalas de nuevo y reintenta')
+    expect(attachmentErrorText(t, 'IMAGE_TOO_LARGE')).toBe('Falló el envío de imágenes (IMAGE_TOO_LARGE); agrégalas de nuevo y reintenta')
+    expect(attachmentErrorText(t, 'IMAGES_TOO_LARGE')).toBe('Falló el envío de imágenes (IMAGES_TOO_LARGE); agrégalas de nuevo y reintenta')
   })
 })
 

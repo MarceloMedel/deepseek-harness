@@ -633,7 +633,7 @@ describe('ChatView', () => {
     const view = render(<h.ChatView {...h.props} />)
     const statuses = view.getAllByRole('status')
     expect(statuses.map(status => status.textContent)).toEqual([
-      'Se alcanzó el límite de tokens de salidaLa respuesta quedó cortada; lo anterior se conserva en la conversación. Enviá "continuar" para que el modelo retome.',
+      'Se alcanzó el límite de tokens de salidaLa respuesta quedó cortada; lo anterior se conserva en la conversación. Envía "continuar" para que el modelo retome.',
     ])
     expect(view.queryByText('Este turno falló')).toBeNull()
   })

@@ -191,7 +191,7 @@ describe('scenario A: menu-pick /goal, type args, enter submits', () => {
     expect(b.textarea.value).toBe('/goal ')
     expect(b.view.container.querySelector('[data-decoration="token"]')?.textContent).toBe('/goal ')
     // The es dictionary owns a hint.goal entry, which overrides the machine's raw hint (production behavior).
-    expect(b.view.container.querySelector('[data-decoration="hint"]')?.textContent).toBe('describí el objetivo de una tarea de largo plazo')
+    expect(b.view.container.querySelector('[data-decoration="hint"]')?.textContent).toBe('describe el objetivo de una tarea de largo plazo')
     // Continue typing args; hint drops; claim holds.
     b.type('/goal 发布 v1')
     expect(b.shell.snapshot.phase).toBe('claimed')

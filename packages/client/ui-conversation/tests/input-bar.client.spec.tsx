@@ -229,7 +229,7 @@ describe('image draft rail', () => {
     const dataTransfer = { types: ['Files'], files: [image], dropEffect: 'none' }
     // The drag never touches the composer card: the listeners are page-wide.
     expect(fireEvent.dragEnter(document.body, { dataTransfer })).toBe(false)
-    expect(view.getByRole('status').textContent).toContain('Arrastrá imágenes acá para agregarlas')
+    expect(view.getByRole('status').textContent).toContain('Arrastra las imágenes aquí para agregarlas')
     expect(fireEvent.dragOver(document.body, { dataTransfer })).toBe(false)
     expect(dataTransfer.dropEffect).toBe('copy')
     expect(fireEvent.drop(document.body, { dataTransfer })).toBe(false)
@@ -340,7 +340,7 @@ describe('image draft rail', () => {
       error: { code: 'attachment-error', message: 'raw wire text', details: { reason } },
     })
     const model = bench({ promptError: attachmentError('MODEL_DOES_NOT_SUPPORT_IMAGES') })
-    expect(model.view.getByRole('alert').textContent).toContain('El modelo actual no admite imágenes; cambiá a un modelo que sí')
+    expect(model.view.getByRole('alert').textContent).toContain('El modelo actual no admite imágenes; cambia a un modelo que sí')
     cleanup()
     const unknown = bench({ promptError: attachmentError('ATTACHMENT_NOT_REFERENCED') })
     expect(unknown.view.getByRole('alert').textContent).toContain('Falló el envío de imágenes (ATTACHMENT_NOT_REFERENCED)')
@@ -428,9 +428,9 @@ describe('Enter semantics', () => {
   })
 
   it('keeps the owning placeholder or ordinary guidance when whole-queue steering is unavailable', () => {
-    expect(bench({ running: true }).textarea.placeholder).toBe('Escribile al agente')
-    expect(bench({ queue: [row('q-1')] }).textarea.placeholder).toBe('Escribile al agente')
-    expect(bench({ running: true, queue: [row('q-1')], draft: '消息' }).textarea.placeholder).toBe('Escribile al agente')
+    expect(bench({ running: true }).textarea.placeholder).toBe('Escríbele al agente')
+    expect(bench({ queue: [row('q-1')] }).textarea.placeholder).toBe('Escríbele al agente')
+    expect(bench({ running: true, queue: [row('q-1')], draft: '消息' }).textarea.placeholder).toBe('Escríbele al agente')
     expect(bench({
       running: true,
       queue: [row('q-1')],
@@ -438,7 +438,7 @@ describe('Enter semantics', () => {
         address: { parentSessionId: 'parent' as SessionId, childSessionId: SID, mode: 'continuable' },
         parentAvailable: true,
       },
-    }).textarea.placeholder).toBe('Escribile al agente')
+    }).textarea.placeholder).toBe('Escríbele al agente')
     expect(bench({
       running: true,
       queue: [row('q-1')],
@@ -450,7 +450,7 @@ describe('Enter semantics', () => {
       running: true,
       queue: [row('q-1')],
       commandMenuOpen: true,
-    }).textarea.placeholder).toBe('Escribile al agente')
+    }).textarea.placeholder).toBe('Escríbele al agente')
     // The steer hint intentionally outranks the plan placeholder: while it
     // shows, the whole-queue gesture is genuinely available in plan mode.
     expect(bench({
@@ -959,7 +959,7 @@ describe('running and lock semantics', () => {
     const { textarea } = bench({ disabled: true })
     expect(textarea.placeholder).toBe('Sesión no disponible')
     const live = bench()
-    expect(live.textarea.placeholder).toBe('Escribile al agente')
+    expect(live.textarea.placeholder).toBe('Escríbele al agente')
     const custom = bench({ placeholder: 'Custom placeholder' })
     expect(custom.textarea.placeholder).toBe('Custom placeholder')
   })
@@ -970,7 +970,7 @@ describe('running and lock semantics', () => {
       inert: true,
       workspacePickerOpen: false,
       onRequestWorkspace,
-      placeholder: 'Elegí un espacio de trabajo para empezar',
+      placeholder: 'Elige un espacio de trabajo para empezar',
     })
     expect(textarea.disabled).toBe(false)
     expect(textarea.readOnly).toBe(true)
@@ -1000,13 +1000,13 @@ describe('running and lock semantics', () => {
 
   it('the plan projection swaps the placeholder while its effective target is plan mode', () => {
     const active = bench({ plan: { active: true, pending: false } })
-    expect(active.textarea.placeholder).toBe('describí tu tarea para generar el plan')
+    expect(active.textarea.placeholder).toBe('describe tu tarea para generar el plan')
     // /plan just ran: pending entry already reads as the plan target.
     const entering = bench({ plan: { active: false, pending: true } })
-    expect(entering.textarea.placeholder).toBe('describí tu tarea para generar el plan')
+    expect(entering.textarea.placeholder).toBe('describe tu tarea para generar el plan')
     // Pending exit: target is default again.
     const leaving = bench({ plan: { active: true, pending: true } })
-    expect(leaving.textarea.placeholder).toBe('Escribile al agente')
+    expect(leaving.textarea.placeholder).toBe('Escríbele al agente')
     // Owner placeholder outranks the plan swap.
     const custom = bench({ plan: { active: true, pending: false }, placeholder: 'Custom placeholder' })
     expect(custom.textarea.placeholder).toBe('Custom placeholder')
@@ -1064,7 +1064,7 @@ describe('decorations', () => {
         { start: 0, end: 6, draftRev: shell.snapshot.draftRev },
       )
     })
-    expect(view.container.querySelector('[data-decoration="hint"]')?.textContent).toBe('describí el objetivo de una tarea de largo plazo')
+    expect(view.container.querySelector('[data-decoration="hint"]')?.textContent).toBe('describe el objetivo de una tarea de largo plazo')
   })
 
   it('an inserted reference renders as a chip at its placeholder offset', () => {

@@ -9,17 +9,17 @@ afterEach(cleanup)
 describe('DropOverlay', () => {
   it('portals the invitation with its title and limits desc to the body', () => {
     const view = render(
-      <DropOverlay disabled={false} labels={{ title: 'Arrastrá imágenes acá para agregarlas', desc: '最多 20 张，每张 5MB' }} />,
+      <DropOverlay disabled={false} labels={{ title: 'Arrastra las imágenes aquí para agregarlas', desc: '最多 20 张，每张 5MB' }} />,
     )
     const overlay = view.getByRole('status')
     expect(overlay.parentElement).toBe(document.body)
-    expect(overlay.textContent).toContain('Arrastrá imágenes acá para agregarlas')
+    expect(overlay.textContent).toContain('Arrastra las imágenes aquí para agregarlas')
     expect(overlay.textContent).toContain('最多 20 张，每张 5MB')
   })
 
   it('omits the desc line when none is resolved', () => {
-    const view = render(<DropOverlay disabled={false} labels={{ title: 'Arrastrá imágenes acá para agregarlas' }} />)
-    expect(view.getByRole('status').textContent).toBe('Arrastrá imágenes acá para agregarlas')
+    const view = render(<DropOverlay disabled={false} labels={{ title: 'Arrastra las imágenes aquí para agregarlas' }} />)
+    expect(view.getByRole('status').textContent).toBe('Arrastra las imágenes aquí para agregarlas')
   })
 
   it('drops the desc and switches the illustration while disabled', () => {

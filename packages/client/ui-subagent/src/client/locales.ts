@@ -76,6 +76,6 @@ export const es = {
   'tree.aria':              'Sesiones de subagentes',
   'readonly.oneShot.title': 'Registro de subagente de única ejecución',
   'readonly.title':         'Este subagente es de solo lectura por ahora',
-  'readonly.oneShot.body':  'Las tareas de única ejecución no aceptan seguimiento; revisá aquí el registro completo de la ejecución.',
-  'readonly.body':          'La sesión padre está desconectada; reabrila para seguir enviando mensajes.',
+  'readonly.oneShot.body':  'Las tareas de única ejecución no aceptan seguimiento; revisa aquí el registro completo de la ejecución.',
+  'readonly.body':          'La sesión padre está desconectada; reábrela para seguir enviando mensajes.',
 } satisfies Record<SubagentKey, string>

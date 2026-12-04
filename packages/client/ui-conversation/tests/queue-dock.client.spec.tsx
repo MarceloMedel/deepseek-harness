@@ -350,7 +350,7 @@ describe('QueueDock', () => {
     await waitFor(() => {
       expect(notify).toHaveBeenCalledWith(
         'error',
-        'Falló el direccionamiento. Reintentá.',
+        'Falló el direccionamiento. Reintenta.',
       )
     })
     expect(getByText('pending steer')).toBeTruthy()

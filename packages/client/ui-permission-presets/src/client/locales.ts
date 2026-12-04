@@ -19,11 +19,11 @@ export type PermissionSettingsKey = keyof typeof en
 /** Spanish dictionary, checked complete against the English key set. */
 export const es = {
   'title':               'Permisos',
-  'description':         'Elegí el modo de permisos predeterminado para las sesiones nuevas',
+  'description':         'Elige el modo de permisos predeterminado para las sesiones nuevas',
   'loading':             'Cargando',
   'unavailable':         'No disponible',
   'confirm.title':       '¿Habilitar acceso total?',
-  'confirm.description': 'El acceso total permite que las sesiones nuevas reduzcan los pasos de confirmación y hagan más acciones directamente, incluidas operaciones sensibles, cambios de archivos o comandos externos. Usalo solo cuando confíes en las tareas siguientes.',
+  'confirm.description': 'El acceso total permite que las sesiones nuevas reduzcan los pasos de confirmación y hagan más acciones directamente, incluidas operaciones sensibles, cambios de archivos o comandos externos. Úsalo solo cuando confíes en las tareas siguientes.',
   'confirm.acknowledge': 'Entiendo los riesgos y quiero continuar',
   'confirm.cancel':      'Cancelar',
   'confirm.enable':      'Habilitar acceso total',
@@ -45,7 +45,7 @@ export type PermissionAccessKey = keyof typeof accessEn
 /** Spanish dictionary for the current-session popup gate. */
 export const accessEs = {
   'confirm.title': '¿Habilitar acceso total?',
-  'confirm.description': 'El acceso total reduce los pasos de confirmación y permite al agente hacer más acciones directamente, incluidas operaciones sensibles, cambios de archivos o comandos externos. Usalo solo cuando confíes en la tarea actual.',
+  'confirm.description': 'El acceso total reduce los pasos de confirmación y permite al agente hacer más acciones directamente, incluidas operaciones sensibles, cambios de archivos o comandos externos. Úsalo solo cuando confíes en la tarea actual.',
   'confirm.acknowledge': 'Entiendo los riesgos y quiero continuar',
   'confirm.cancel': 'Cancelar',
   'confirm.enable': 'Habilitar acceso total',

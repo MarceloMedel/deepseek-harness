@@ -34,7 +34,7 @@ export type ModelKey = keyof typeof en
 
 /** Spanish dictionary, checked complete against the English key set. */
 export const es = {
-  'command.description':    'Elegí el modelo para esta conversación',
+  'command.description':    'Elige el modelo para esta conversación',
   'option.loadError':       'No se pudo cargar el catálogo: {message}',
   'trigger.fallback':       'Elegir modelo',
   'trigger.selectAria':     'Elegir modelo',
@@ -49,6 +49,6 @@ export const es = {
   'action.reload':          'Recargar',
   'warning.groupLoad':      'No se pudo cargar {name}: {message}',
   'empty.models':           'No hay modelos disponibles.',
-  'blocked.composer':       'Este modelo no está disponible — elegí uno para continuar',
+  'blocked.composer':       'Este modelo no está disponible — elige uno para continuar',
   'empty.efforts':          'Este modelo no ofrece niveles de esfuerzo de razonamiento.',
 } satisfies Record<ModelKey, string>

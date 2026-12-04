@@ -531,7 +531,7 @@ describe('WorkspaceBrowser', () => {
       expect(screen.getByText('Research notes')).toBeTruthy()
       expect(screen.getByText('Research Workspace')).toBeTruthy()
       expect(screen.getByText('…the waterfall token appears here…')).toBeTruthy()
-      expect(screen.getByText('Se muestran los primeros 20 resultados. Acotá la búsqueda.')).toBeTruthy()
+      expect(screen.getByText('Se muestran los primeros 20 resultados. Acota la búsqueda.')).toBeTruthy()
       fireEvent.click(screen.getByRole('treeitem'))
       expect(open).toHaveBeenCalledWith(sid('body-hit'))
       expect(input.value).toBe('waterfall token')

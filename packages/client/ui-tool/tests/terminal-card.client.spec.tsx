@@ -627,12 +627,12 @@ describe('DetailsPanel Output section', () => {
   it('no selection at all renders the guidance line and the default title', () => {
     const view = mount(snapshot(), null)
     expect(view.getByText('Detalles')).toBeTruthy()
-    expect(view.getByText('Hacé clic en una fila de herramienta en el flujo del mensaje para ver sus detalles')).toBeTruthy()
+    expect(view.getByText('Haz clic en una fila de herramienta en el flujo del mensaje para ver sus detalles')).toBeTruthy()
   })
 
   it('a step selection without a callId renders the guidance line too', () => {
     const view = mount(snapshot(), { turnSeq: 3, stepSeq: 1 })
-    expect(view.getByText('Hacé clic en una fila de herramienta en el flujo del mensaje para ver sus detalles')).toBeTruthy()
+    expect(view.getByText('Haz clic en una fila de herramienta en el flujo del mensaje para ver sus detalles')).toBeTruthy()
   })
 
   it('the close button reaches closeDetails', () => {

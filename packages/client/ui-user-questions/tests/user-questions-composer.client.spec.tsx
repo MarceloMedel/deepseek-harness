@@ -93,7 +93,7 @@ describe('QuestionComposer', () => {
     // detail is per-question: the second question carries none.
     expect(screen.queryByText('按当hace 空缺岗位的优先级选择.')).toBeNull()
     expect(screen.queryByRole('button', { name: '填写答案' })).toBeNull()
-    const custom = screen.getByPlaceholderText('Escribí tu respuesta')
+    const custom = screen.getByPlaceholderText('Escribe tu respuesta')
     fireEvent.change(custom, { target: { value: '要能独立排查线上问题' } })
     fireEvent.keyDown(custom, { key: 'Enter' })
 
@@ -104,7 +104,7 @@ describe('QuestionComposer', () => {
     fireEvent.click(screen.getByRole('checkbox', { name: '系统设计' }))
     fireEvent.click(screen.getByRole('checkbox', { name: '系统设计' }))
     fireEvent.click(screen.getByRole('checkbox', { name: '代码质量' }))
-    const multiCustom = screen.getByPlaceholderText('Escribí tu respuesta')
+    const multiCustom = screen.getByPlaceholderText('Escribe tu respuesta')
     fireEvent.change(multiCustom, { target: { value: '沟通能力' } })
     fireEvent.click(screen.getByRole('checkbox', { name: '产品判断' }))
     expect(screen.getByRole('checkbox', { name: '系统设计' }).getAttribute('aria-checked')).toBe('true')
@@ -167,7 +167,7 @@ describe('QuestionComposer', () => {
     render(<QuestionComposer matched={carrier} interactions={[carrier]} {...kit} />)
 
     fireEvent.click(screen.getByRole('radio', { name: '研究潜力型' }))
-    const custom = screen.getByPlaceholderText('Escribí tu respuesta')
+    const custom = screen.getByPlaceholderText('Escribe tu respuesta')
     fireEvent.change(custom, { target: { value: '中文Entrada' } })
 
     fireEvent.keyDown(custom, { key: 'Enter', isComposing: true })
@@ -186,18 +186,18 @@ describe('QuestionComposer', () => {
     const { carrier, respond } = wait()
     render(<QuestionComposer matched={carrier} interactions={[carrier]} {...kit} />)
 
-    expect(screen.getByPlaceholderText('Escribí tu respuesta')).toBeTruthy()
+    expect(screen.getByPlaceholderText('Escribe tu respuesta')).toBeTruthy()
     fireEvent.click(screen.getByRole('radio', { name: '工程落地型' }))
-    const emptyCustom = screen.getByPlaceholderText('Escribí tu respuesta')
+    const emptyCustom = screen.getByPlaceholderText('Escribe tu respuesta')
     fireEvent.keyDown(emptyCustom, { key: 'Enter', shiftKey: true })
     expect(screen.getByText('2 / 3')).toBeTruthy()
     fireEvent.keyDown(emptyCustom, { key: 'Enter' })
-    expect(screen.getByText('Elegí una opción o escribí una respuesta propia.')).toBeTruthy()
+    expect(screen.getByText('Elige una opción o escribe una respuesta propia.')).toBeTruthy()
 
     fireEvent.click(screen.getByLabelText('Pregunta siguiente'))
     fireEvent.click(screen.getByRole('checkbox', { name: '产品判断' }))
     fireEvent.click(screen.getByRole('button', { name: 'Enviar' }))
-    expect(screen.getByText('Completá esta pregunta primero.')).toBeTruthy()
+    expect(screen.getByText('Completa esta pregunta primero.')).toBeTruthy()
     expect(screen.getByText('2 / 3')).toBeTruthy()
     fireEvent.click(screen.getByLabelText('Pregunta anterior'))
     expect(screen.getByText('1 / 3')).toBeTruthy()
@@ -234,7 +234,7 @@ describe('QuestionComposer', () => {
     expect(screen.getByRole('radio', { name: /研究潜力型/ }).getAttribute('aria-checked')).toBe('false')
 
     fireEvent.click(screen.getByRole('radio', { name: /工程落地型/ }))
-    const custom = screen.getByPlaceholderText('Escribí tu respuesta')
+    const custom = screen.getByPlaceholderText('Escribe tu respuesta')
     fireEvent.change(custom, { target: { value: 'x' } })
     fireEvent.keyDown(custom, { key: 'Enter' })
     fireEvent.click(screen.getByRole('checkbox', { name: '系统设计' }))

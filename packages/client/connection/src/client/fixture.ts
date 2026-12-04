@@ -553,7 +553,7 @@ function buildAlphaLog(): SessionEvent[] {
   // instead of ending silently. Ordered before the todo turn for the same
   // standing-plan reason the bash turn is.
   push({ type: 'turn/start', data: { turn: 72 } })
-  push({ type: 'user/message', surfaceOp: 'append', data: userMessage(text('Pregunta 72: enumerá los cien ítems completos.')) })
+  push({ type: 'user/message', surfaceOp: 'append', data: userMessage(text('Pregunta 72: enumera los cien ítems completos.')) })
   push({ type: 'step/start', data: { turn: 72, step: 0 } })
   push({
     type: 'assistant/message',
@@ -1606,7 +1606,7 @@ function createFixtureWorld(options: FixtureOptions): FixtureWorld {
     {
       id: 'harness-profile',
       header: 'Preferencias',
-      question: '¿Qué perfil de candidato Agent/Harness buscás hoy?',
+      question: '¿Qué perfil de candidato Agent/Harness buscas hoy?',
       options: [
         { label: 'Perfil de ingeniería (Recommended)', description: 'Prioriza construir runtime, ejecutores de herramientas, sandbox, trazas y depuración en producción.' },
         { label: 'Perfil de investigación', description: 'Prioriza entender agentes, diseñar evaluaciones y crecer a largo plazo.' },
@@ -1626,7 +1626,7 @@ function createFixtureWorld(options: FixtureOptions): FixtureWorld {
       id: 'signals',
       header: 'Señales',
       question: '¿Qué señales de entrevista importan más?',
-      detail: 'Elegí según el objetivo de la búsqueda; si saltás, no hay preferencia.',
+      detail: 'Elige según el objetivo de la búsqueda; si saltas, no hay preferencia.',
       multiSelect: true,
       options: [
         { label: 'Diseño de sistemas' },
@@ -2055,7 +2055,7 @@ function createFixtureWorld(options: FixtureOptions): FixtureWorld {
       retryScenarios.set(sessionId, { turn, stepStarted: true })
       setRunning(sessionId, true)
       append(sessionId, { type: 'turn/start', data: { turn } })
-      append(sessionId, { type: 'user/message', surfaceOp: 'append', data: { content: text('volvé a intentar esta solicitud'), source: { kind: 'user' } } })
+      append(sessionId, { type: 'user/message', surfaceOp: 'append', data: { content: text('vuelve a intentar esta solicitud'), source: { kind: 'user' } } })
       append(sessionId, { type: 'step/start', data: { turn, step: 1 } })
       append(sessionId, { type: 'assistant/chunk', data: { turn, step: 1, chunk: { type: 'block-start', index: 0, blockType: 'text' } } })
       append(sessionId, { type: 'assistant/chunk', data: { turn, step: 1, chunk: { type: 'text-delta', index: 0, text: 'mitad que debe retirarse' } } })

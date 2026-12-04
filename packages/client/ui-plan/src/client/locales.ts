@@ -13,8 +13,8 @@ export type PlanKey = keyof typeof en
 
 /** Spanish dictionary, checked complete against the English key set. */
 export const es = {
-  'chip.on.aria':   'Modo plan activado, pulsá para desactivar',
+  'chip.on.aria':   'Modo plan activado, pulsa para desactivar',
   'chip.on.title':  'Modo plan activado — clic para desactivar (/plan off)',
-  'chip.off.aria':  'Modo plan desactivado, pulsá para activar',
+  'chip.off.aria':  'Modo plan desactivado, pulsa para activar',
   'chip.off.title': 'Modo plan desactivado — clic para activar (/plan)',
 } satisfies Record<PlanKey, string>

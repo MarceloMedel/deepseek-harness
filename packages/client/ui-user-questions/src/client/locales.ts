@@ -22,13 +22,13 @@ export type QuestionKey = keyof typeof en
 
 /** Spanish dictionary, checked complete against the English key set. */
 export const es = {
-  'error.incomplete':   'Completá esta pregunta primero.',
-  'error.unanswered':   'Elegí una opción o escribí una respuesta propia.',
+  'error.incomplete':   'Completa esta pregunta primero.',
+  'error.unanswered':   'Elige una opción o escribe una respuesta propia.',
   'nav.prev':           'Pregunta anterior',
   'nav.next':           'Pregunta siguiente',
   'nav.cancel':         'Descartar todas las preguntas',
   'option.recommended': 'Recomendada',
-  'custom.placeholder': 'Escribí tu respuesta',
+  'custom.placeholder': 'Escribe tu respuesta',
   'action.skip':        'Saltar esta pregunta',
   'action.next':        'Siguiente',
   'plan.header':        'Revisión del plan',

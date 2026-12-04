@@ -209,7 +209,7 @@ describe('InputHub queue steering (empty-draft accelerated Enter)', () => {
     b.shell.steerQueue()
     await vi.waitFor(() => {
       expect(b.shell.notices.getSnapshot()).toEqual(
-        expect.objectContaining({ level: 'error', text: 'Falló el direccionamiento. Reintentá.' }),
+        expect.objectContaining({ level: 'error', text: 'Falló el direccionamiento. Reintenta.' }),
       )
     })
     expect(b.updateQueue).toHaveBeenCalledTimes(1)

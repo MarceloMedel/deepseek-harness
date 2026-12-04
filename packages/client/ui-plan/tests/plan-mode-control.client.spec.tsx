@@ -33,7 +33,7 @@ function setup(
   return { store, exitPlanMode, view }
 }
 
-const chip = () => screen.getByRole('button', { name: 'Modo plan activado, pulsá para desactivar' })
+const chip = () => screen.getByRole('button', { name: 'Modo plan activado, pulsa para desactivar' })
 
 describe('PlanChip', () => {
   it('renders nothing for an absent capability or a default-mode target', () => {
@@ -66,7 +66,7 @@ describe('PlanChip', () => {
     resolve(null)
     store.set({ value: { active: true, pending: true } })
     await waitFor(() => {
-      expect(screen.queryByRole('button', { name: 'Modo plan activado, pulsá para desactivar' })).toBeNull()
+      expect(screen.queryByRole('button', { name: 'Modo plan activado, pulsa para desactivar' })).toBeNull()
     })
   })
 
