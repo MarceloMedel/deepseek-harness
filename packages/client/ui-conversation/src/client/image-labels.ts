@@ -5,9 +5,26 @@
 import type {
   AttachmentRailLabels, DropOverlayLabels, ImageLightboxLabels, MessageImageLabels,
 } from '@deepseek-ai/dsh-client-ui-attachment'
-import type { ImageAttachmentLimits } from '@deepseek-ai/dsh-attachment'
+import type { ImageAttachmentLimits, ImageMediaType } from '@deepseek-ai/dsh-attachment'
 import type { Translate } from '@deepseek-ai/dsh-client-ui-slots'
 import type { ConversationKey } from './locales.ts'
+
+/** Short format names as the composer copy spells them. */
+const MEDIA_TYPE_LABELS: Readonly<Record<ImageMediaType, string>> = {
+  'image/png': 'PNG',
+  'image/jpeg': 'JPG',
+  'image/webp': 'WebP',
+  'image/gif': 'GIF',
+}
+
+/**
+ * Name the accepted formats for the rejection copy.
+ * @param mediaTypes - the formats this deployment accepts, in declaration order.
+ * @returns the short names joined as a list, as in `PNG, JPG, WebP`.
+ */
+function formatList(mediaTypes: readonly ImageMediaType[]): string {
+  return mediaTypes.map(mediaType => MEDIA_TYPE_LABELS[mediaType]).join(', ')
+}
 
 /**
  * Byte count as user-facing megabytes (`10MB`, `2.5MB`).
@@ -38,11 +55,15 @@ export function attachmentErrorText(
     case 'MODEL_DOES_NOT_SUPPORT_IMAGES': return t('image.modelUnsupported')
     case 'SUBAGENT_IMAGE_UNSUPPORTED': return t('image.subagentUnsupported')
     case 'IMAGE_TOO_MANY_PIXELS': return t('image.tooManyPixels')
-    // Undecodable bytes or a declared type its bytes contradict: solvable by
-    // replacing or re-exporting the file, so it reads as a format problem.
+    // Undecodable bytes, a declared type its bytes contradict, or a format this
+    // deployment's endpoint refuses: solvable by replacing or re-exporting the
+    // file, so it reads as a format problem naming the formats on offer.
     case 'INVALID_IMAGE':
     case 'IMAGE_TYPE_MISMATCH':
-      return t('image.unsupportedType')
+    case 'IMAGE_TYPE_NOT_ACCEPTED':
+      return limits === undefined
+        ? t('image.unsupportedType')
+        : t('image.unsupportedTypeList', { formats: formatList(limits.mediaTypes) })
     case 'TOO_MANY_IMAGES':
       if (limits !== undefined) return t('image.tooMany', { count: limits.maxImagesPerMessage })
       break

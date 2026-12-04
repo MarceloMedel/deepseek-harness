@@ -7,7 +7,7 @@ import { mkdtemp, rm } from 'node:fs/promises'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import sharp from 'sharp'
 import type { ImageAttachmentLimits } from '@deepseek-ai/dsh-attachment'
-import { readImageFile, saveImageFile } from '../src/store.ts'
+import { readImageFile, saveImageFile, validateImageFile } from '../src/store.ts'
 
 const fsControl = vi.hoisted(() => ({
   readSignals: [] as AbortSignal[],
@@ -180,6 +180,37 @@ describe('local attachment store', () => {
       data: PNG, mediaType: 'image/png', name: '\u0000',
     }, LIMITS)
     expect(unnamed).not.toHaveProperty('name')
+  })
+
+  it('rejects a format the deployment excludes without writing an object', async () => {
+    const storageRoot = await root()
+    const gifRoot = await root()
+    const gif = new Uint8Array(await sharp({
+      create: { width: 3, height: 2, channels: 4, background: { r: 1, g: 2, b: 3, alpha: 1 } },
+    }).gif().toBuffer())
+    const withoutGif: ImageAttachmentLimits = { ...LIMITS, mediaTypes: ['image/png', 'image/jpeg', 'image/webp'] }
+
+    await expect(saveImageFile(gifRoot, { data: gif, mediaType: 'image/gif' }, withoutGif))
+      .rejects.toMatchObject({ code: 'IMAGE_TYPE_NOT_ACCEPTED' })
+    await expect(validateImageFile({ data: gif, mediaType: 'image/gif' }, withoutGif))
+      .rejects.toMatchObject({ code: 'IMAGE_TYPE_NOT_ACCEPTED' })
+    // Refusal precedes admission, so no staging file and no bucket ever appear.
+    await expect(stat(join(gifRoot, 'objects'))).rejects.toMatchObject({ code: 'ENOENT' })
+
+    // The gate is per format, not per store: an accepted format still lands.
+    const accepted = await saveImageFile(storageRoot, { data: PNG, mediaType: 'image/png' }, withoutGif)
+    expect(accepted.mediaType).toBe('image/png')
+  })
+
+  it('reads back an image whose format the deployment later stopped accepting', async () => {
+    const storageRoot = await root()
+    const gif = new Uint8Array(await sharp({
+      create: { width: 3, height: 2, channels: 4, background: { r: 1, g: 2, b: 3, alpha: 1 } },
+    }).gif().toBuffer())
+    const ref = await saveImageFile(storageRoot, { data: gif, mediaType: 'image/gif' }, LIMITS)
+    // Narrowing the policy governs admission only: session history already
+    // references these bytes, so withdrawing the format must not unread them.
+    await expect(readImageFile(storageRoot, ref)).resolves.toEqual({ ref, data: gif })
   })
 
   it('fails closed when an object is missing, corrupted, or addressed by an invalid reference', async () => {

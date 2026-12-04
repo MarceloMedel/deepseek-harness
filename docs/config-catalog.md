@@ -335,10 +335,19 @@ export interface Config {
   maxMessageImageBytes?: number
   /** Maximum intrinsic width multiplied by height accepted for one image. */
   maxImagePixels?: number
+  /**
+   * Media types accepted end to end, enforced at admission. Declare the formats
+   * the configured model endpoint really carries: an image the endpoint refuses
+   * would otherwise enter durable history and fail every later request in that
+   * session. Defaults to every format this backend can decode.
+   */
+  mediaTypes?: ImageMediaType[]
 }
 ```
 
-Source: [`packages/attachment/attachment-local/src/index.ts:24`](../packages/attachment/attachment-local/src/index.ts)
+Depends on: [`ImageMediaType`](../packages/attachment/attachment/src/index.ts)
+
+Source: [`packages/attachment/attachment-local/src/index.ts:25`](../packages/attachment/attachment-local/src/index.ts)
 
 <a id="deepseek-aidsh-bash-local"></a>
 

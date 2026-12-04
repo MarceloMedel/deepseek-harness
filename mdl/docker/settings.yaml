@@ -14,12 +14,18 @@ llm-pi-ai:
       headers:
         Authorization: Bearer ollama
       models:
+        # `input` is a declaration, not a detection: pi-ai ships no `ollama`
+        # provider, so without it the route resolves to DEFAULT_INPUT, `[text]`,
+        # and every image is rejected as UNSUPPORTED_CONTENT. Ollama reports
+        # `vision` in each model's capabilities; this list mirrors that.
         - id: "deepseek-v4.1-flash:cloud"
           name: DeepSeek V4.1 Flash
+          input: [ text, image ]
           contextWindow: 1048576
           maxTokens: 32768
         - id: "gemma4:cloud"
           name: Gemma 4
+          input: [ text, image ]
           contextWindow: 262144
           maxTokens: 32768
 

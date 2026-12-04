@@ -4,7 +4,9 @@ import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
+import type { ImageMediaType } from '@deepseek-ai/dsh-attachment'
 import LocalAttachmentStore, {
+  SUPPORTED_IMAGE_MEDIA_TYPES,
   DEFAULT_MAX_IMAGE_BYTES,
   DEFAULT_MAX_IMAGE_PIXELS,
   DEFAULT_MAX_IMAGES_PER_MESSAGE,
@@ -57,5 +59,26 @@ describe('local attachment service', () => {
     } finally {
       await rm(dshHome, { recursive: true, force: true })
     }
+  })
+
+  it('takes the accepted formats from configuration and copies them defensively', () => {
+    const declared: ImageMediaType[] = ['image/png', 'image/webp']
+    const service = new LocalAttachmentStore(new Context(), { mediaTypes: declared })
+    expect(service.imageLimits.mediaTypes).toEqual(['image/png', 'image/webp'])
+    // The limits are frozen, so a later edit of the caller's array cannot widen
+    // the policy behind the admission gate's back.
+    declared.push('image/gif')
+    expect(service.imageLimits.mediaTypes).toEqual(['image/png', 'image/webp'])
+    expect(Object.isFrozen(service.imageLimits.mediaTypes)).toBe(true)
+  })
+
+  it('rejects a configuration that admits no format or names an unknown one', () => {
+    expect(() => LocalAttachmentStore.Config({ dshHome: '/tmp/x', mediaTypes: [] })).toThrow()
+    // The schema is the boundary that must refuse a format this backend cannot
+    // decode, which is exactly a value the type system already forbids.
+    expect(() => LocalAttachmentStore.Config({ dshHome: '/tmp/x', mediaTypes: ['image/avif' as ImageMediaType] })).toThrow()
+    // The default stays every format the byte detector understands.
+    expect(LocalAttachmentStore.Config({ dshHome: '/tmp/x' }).mediaTypes)
+      .toEqual([...SUPPORTED_IMAGE_MEDIA_TYPES])
   })
 })

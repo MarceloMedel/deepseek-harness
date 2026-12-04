@@ -24,6 +24,19 @@ Modelo principal: `deepseek-v4.1-flash:cloud`. Alternativo: `gemma4:cloud`. Ning
 
 Para cambiar de modelo, editá `$DSH_HOME/settings.yaml` dentro del volumen o usá la página de modelos desde loopback. El archivo se recarga en caliente.
 
+`input` es una declaración, no una detección: pi-ai no trae un proveedor `ollama` en su catálogo, así que un modelo que no la declare resuelve a `[text]` y toda imagen se rechaza antes de salir. Los cuatro filtros —construcción del mensaje, servicio de adjuntos, admisión del host y `read_image`— consultan ese mismo dato, así que un modelo con visión necesita `input: [ text, image ]` declarado en el YAML; la página de modelos de la GUI sólo expone `contextWindow` y `maxTokens`. Se comprueba con `read_image` sobre un PNG: la imagen tiene que llegar al contexto, no basta con que la herramienta no falle.
+
+`mediaTypes` es la otra mitad, y también una declaración: `/v1` de Ollama acepta PNG, JPEG y WebP, y rechaza `image/gif` con `400 invalid image input`, igual en los tres modelos configurados. Sin declarar el conjunto, el almacén admite también GIF —sabe decodificarlo— y una sola imagen rechazada por el endpoint deja la sesión inutilizable: el bloque entra al historial durable y cada petición posterior reenvía los mismos bytes y falla en menos de 300 ms. La declaración vive en la capa de parche del perfil, que está en el volumen y sobrevive a recrear el contenedor:
+
+```yaml
+- id: attachment-local
+  name: "@deepseek-ai/dsh-attachment-local"
+  config:
+    mediaTypes: [image/png, image/jpeg, image/webp]
+```
+
+La fila base no declara `config`, así que el parche no reemplaza nada. La política se aplica en la admisión del almacén, que es la misma puerta para la carga desde la GUI y para `read_image`; retirar un formato nunca vuelve ilegible una imagen ya guardada, porque el historial referencia bytes que la instancia todavía tiene que resolver. Se comprueba con un GIF: `read_image` lo rechaza nombrando PNG/JPEG/WebP antes de leer un byte, y adjuntarlo en el compositor responde `IMAGE_TYPE_NOT_ACCEPTED` sin crear objeto durable.
+
 ## Proyectos del host
 
 El contenedor monta `${MDL_PROJECTS_DIR:-/srv/projects}` en la misma ruta absoluta, en lectura-escritura. Si la ruta no existe, Docker la crea como `root` y el agente no podrá escribir hasta corregir el dueño. Para trabajar sobre un proyecto, abrí la GUI por loopback (`ssh -L 3081:127.0.0.1:3081 USUARIO@VPS`), creá una sesión y elegí la carpeta con el selector; el sandbox confina las escrituras a ese workspace.

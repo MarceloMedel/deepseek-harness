@@ -25,6 +25,7 @@ import { PwshLocalExecutor } from '@deepseek-ai/dsh-pwsh-local'
 import LocalSubprocessRuntime from '@deepseek-ai/dsh-subprocess-local'
 import LocalFileSystem from '@deepseek-ai/dsh-fs-local'
 import { AttachmentStore } from '@deepseek-ai/dsh-attachment'
+import { SUPPORTED_IMAGE_MEDIA_TYPES } from '@deepseek-ai/dsh-attachment-local'
 import type { ImageAttachmentLimits, ImageAttachmentRef, SaveImageAttachment, StoredImageAttachment } from '@deepseek-ai/dsh-attachment'
 import UserQuestionService from '@deepseek-ai/dsh-user-questions'
 import PlanModeController from '@deepseek-ai/dsh-plan-mode'
@@ -65,14 +66,20 @@ import * as ToolRalph from '@deepseek-ai/dsh-tool-ralph'
 import * as ToolWorkflow from '@deepseek-ai/dsh-tool-workflow'
 import { githubSlug } from './verify-md-links.ts'
 
-/** Attachment seam marker that makes the attachments-conditional `read_image` schema harvestable. */
+/**
+ * Attachment seam marker that makes the attachments-conditional `read_image`
+ * schema harvestable. Its `mediaTypes` is the shipped backend's full set, not a
+ * throwaway value: `read_image` derives its advertised formats from the mounted
+ * store, so a marker with a narrower set would document the tool as narrower
+ * than the default composition makes it.
+ */
 class CatalogAttachmentStore extends AttachmentStore {
   readonly imageLimits: ImageAttachmentLimits = Object.freeze({
     maxImageBytes: 1,
     maxImagesPerMessage: 1,
     maxMessageImageBytes: 1,
     maxImagePixels: 1,
-    mediaTypes: Object.freeze(['image/png'] as const),
+    mediaTypes: Object.freeze([...SUPPORTED_IMAGE_MEDIA_TYPES]),
   })
 
   override validateImage(_input: SaveImageAttachment): Promise<void> {

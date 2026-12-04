@@ -15,6 +15,7 @@ import type {
   LlmResolvedModelInfo, StreamChunk,
   UserMessage,
 } from '@deepseek-ai/dsh-llm'
+import { AttachmentError } from '@deepseek-ai/dsh-attachment'
 import SessionStore from '@deepseek-ai/dsh-session'
 import type { SessionId } from '@deepseek-ai/dsh-session'
 import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
@@ -191,6 +192,21 @@ describe('Web session model selection', () => {
     expect(denied.result).toMatchObject({
       ok: false,
       error: { code: 'attachment-error', details: { reason: 'TOO_MANY_IMAGES' } },
+    })
+    expect(saveImage).toHaveBeenCalledTimes(2)
+
+    // The store's format gate reaches the browser as its own reason, so the
+    // composer names the formats this deployment accepts instead of folding an
+    // actionable refusal into a generic send failure.
+    validateImage.mockRejectedValueOnce(new AttachmentError('Image format image/gif is not accepted by this deployment.', 'IMAGE_TYPE_NOT_ACCEPTED'))
+    const refusedFormat = await api.sessions.prompt(request({
+      sessionId,
+      mode: 'queue' as const,
+      content: [{ type: 'image' as const, mediaType: 'image/gif' as const, data: 'AQ==' }],
+    }))
+    expect(refusedFormat.result).toMatchObject({
+      ok: false,
+      error: { code: 'attachment-error', details: { reason: 'IMAGE_TYPE_NOT_ACCEPTED' } },
     })
     expect(saveImage).toHaveBeenCalledTimes(2)
     await ctx.fiber.dispose()

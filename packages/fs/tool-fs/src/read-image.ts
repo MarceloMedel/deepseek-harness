@@ -1,13 +1,15 @@
 /**
- * The model-facing `read_image` tool: reads a PNG/JPEG/WebP/GIF file, durably
- * commits its bytes through the attachment service (the same lifecycle as a
- * user-uploaded image), and returns an image block so the image enters model
- * context from the next request onward.
+ * The model-facing `read_image` tool: reads an image file in a format the
+ * deployment accepts, durably commits its bytes through the attachment service
+ * (the same lifecycle as a user-uploaded image), and returns an image block so
+ * the image enters model context from the next request onward.
  *
  * The route gate is deliberately stricter than the host upload preflight: a
  * tool result enters durable session history, so emitting an image on a route
  * that cannot carry it would break that route's continuation. Unknown
- * capability therefore refuses instead of relying on the adapter guard.
+ * capability therefore refuses instead of relying on the adapter guard, and so
+ * does a format the attachment store's configured policy excludes — an image the
+ * endpoint refuses would poison every later request in the session.
  * @module @deepseek-ai/dsh-tool-fs/src/read-image
  */
 
@@ -29,6 +31,23 @@ const IMAGE_EXTENSIONS: Readonly<Record<string, ImageMediaType>> = {
   '.jpeg': 'image/jpeg',
   '.webp': 'image/webp',
   '.gif': 'image/gif',
+}
+
+/** Short format names, in the spelling the model-facing text uses. */
+const MEDIA_TYPE_LABELS: Readonly<Record<ImageMediaType, string>> = {
+  'image/png': 'PNG',
+  'image/jpeg': 'JPEG',
+  'image/webp': 'WebP',
+  'image/gif': 'GIF',
+}
+
+/**
+ * Name a set of accepted formats in one model-facing phrase.
+ * @param mediaTypes - the formats the deployment accepts, in declaration order.
+ * @returns the short names joined with slashes, as in `PNG/JPEG/WebP`.
+ */
+function formatList(mediaTypes: readonly ImageMediaType[]): string {
+  return mediaTypes.map(mediaType => MEDIA_TYPE_LABELS[mediaType]).join('/')
 }
 
 /** The canonical outcome declared by the `read_image` output schema. */
@@ -122,15 +141,23 @@ function imageReadContent(value: ImageReadValue): ContentBlock[] {
  * Register the `read_image` tool into the given context. The composing plugin
  * owns the attachments gate: `src/index.ts` calls this inside
  * `ctx.inject(['attachments'], …)` so the tool exists only while a durable
- * store is mounted. Execution still re-checks `ctx.get('attachments')` for
- * direct callers and gates on the calling route's declared image input.
+ * store is mounted, and this function refuses a scope without one instead of
+ * registering a tool that could never succeed. The registered tool rides that
+ * service's lifetime, so the capture below stays valid for every call.
  * @param ctx - the registration scope; execution uses its `fs` service plus
- *   the optional `attachments`/`llm` services.
+ *   the mounted `attachments` and optional `llm` services.
  */
 export function applyReadImageTool(ctx: Context): void {
+  const attachments = ctx.get('attachments')
+  if (attachments === undefined) {
+    throw new Error('read_image requires the attachments service; compose this tool inside ctx.inject([\'attachments\'], …)')
+  }
+  // The accepted formats are a deployment declaration, not a constant: the
+  // model-facing text states what this deployment's endpoint really carries, so
+  // the tool never advertises a format its own admission gate would refuse.
   ctx.tools.register(defineTool({
     name: 'read_image',
-    description: 'Read a PNG/JPEG/WebP/GIF file and return the image itself. Requires the current model to accept image input.',
+    description: `Read a ${formatList(attachments.imageLimits.mediaTypes)} file and return the image itself. Requires the current model to accept image input.`,
     parameters: {
       file_path: { type: 'string', required: true, description: 'Path to the image file, resolved by the filesystem backend.' },
     },
@@ -166,15 +193,12 @@ export function applyReadImageTool(ctx: Context): void {
       // Every gate runs before any filesystem I/O so a refusal never leaks
       // partial reads or attachment writes.
       const mediaType = imageMediaTypeForPath(args.file_path)
+      const accepted = formatList(attachments.imageLimits.mediaTypes)
       if (mediaType === undefined) {
-        throw new Error(`cannot read "${args.file_path}": read_image only accepts PNG/JPEG/WebP/GIF paths`)
-      }
-      const attachments = ctx.get('attachments')
-      if (attachments === undefined) {
-        throw new Error(`cannot read "${args.file_path}" as an image: no attachment service is mounted`)
+        throw new Error(`cannot read "${args.file_path}": read_image only accepts ${accepted} paths`)
       }
       if (!attachments.imageLimits.mediaTypes.includes(mediaType)) {
-        throw new Error(`cannot read "${args.file_path}": ${mediaType} images are not accepted by this deployment`)
+        throw new Error(`cannot read "${args.file_path}": this deployment does not accept ${mediaType} images; convert it to ${accepted} and read that file instead`)
       }
       await assertImageCapableRoute(ctx, exec, args.file_path)
 
@@ -193,7 +217,7 @@ export function applyReadImageTool(ctx: Context): void {
         if (!(error instanceof AttachmentError) || error.code !== 'IMAGE_TYPE_MISMATCH') throw error
         const extension = extname(target.displayPath).toLowerCase()
         throw new Error(
-          `cannot read "${target.displayPath}": the ${extension} extension declares ${mediaType}, but the bytes use a different image format; rename the file to match its actual format if it is PNG/JPEG/WebP/GIF, or convert it to one of those formats`,
+          `cannot read "${target.displayPath}": the ${extension} extension declares ${mediaType}, but the bytes use a different image format; rename the file to match its actual format if it is ${accepted}, or convert it to one of those formats`,
           { cause: error },
         )
       }

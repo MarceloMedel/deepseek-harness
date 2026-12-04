@@ -319,17 +319,18 @@ describe('argument and service preconditions', () => {
     expect(text(result)).toContain('unknown tool "read_image"')
   })
 
-  it('defensively refuses execution without an attachment service', async () => {
+  it('refuses registration without an attachment service', async () => {
     await writeFile(join(dir, 'red.png'), PNG_1X1)
     const ctx = await setup({ attachments: false })
-    applyReadImageTool(ctx)
-    const result = await readImage(ctx, { file_path: 'red.png' }, agentOn('vision-model'))
-    expect(result.isError).toBe(true)
-    expect(text(result)).toContain('no attachment service is mounted')
+    // A tool that could never commit bytes would only fail at call time, so the
+    // composition mistake is rejected where it is made.
+    expect(text(await readImage(ctx, { file_path: 'red.png' }, agentOn('vision-model'))))
+      .toContain('unknown tool "read_image"')
+    expect(() => { applyReadImageTool(ctx) }).toThrow('read_image requires the attachments service')
   })
 
   it('refuses a media type the deployment does not accept', async () => {
-    /** Store whose deployment accepts JPEG only. */
+    /** Store whose deployment declares JPEG as the only format its endpoint carries. */
     class JpegOnlyStore extends AttachmentStore {
       readonly imageLimits: ImageAttachmentLimits = Object.freeze({
         maxImageBytes: 1024,
@@ -351,11 +352,53 @@ describe('argument and service preconditions', () => {
         throw new Error('unreachable in this test')
       }
     }
+    await writeFile(join(dir, 'red.png'), PNG_1X1)
     const ctx = await setup({ attachments: false })
     await ctx.plugin(JpegOnlyStore)
     const result = await readImage(ctx, { file_path: 'red.png' }, agentOn('vision-model'))
     expect(result.isError).toBe(true)
-    expect(text(result)).toContain('image/png images are not accepted by this deployment')
+    expect(text(result)).toContain('this deployment does not accept image/png images')
+    expect(text(result)).toContain('convert it to JPEG')
+  })
+
+  it('advertises exactly the formats the deployment accepts', async () => {
+    const defaults = await setup()
+    expect(defaults.tools.schemas().find(schema => schema.name === 'read_image')?.description)
+      .toContain('Read a PNG/JPEG/WebP/GIF file')
+
+    /** Store declaring the three formats the deployment's endpoint really carries. */
+    class NoGifStore extends AttachmentStore {
+      readonly imageLimits: ImageAttachmentLimits = Object.freeze({
+        maxImageBytes: 1024,
+        maxImagesPerMessage: 1,
+        maxMessageImageBytes: 1024,
+        maxImagePixels: 100,
+        mediaTypes: Object.freeze(['image/png', 'image/jpeg', 'image/webp'] as const),
+      })
+
+      validateImage(_input: SaveImageAttachment): Promise<void> {
+        throw new Error('unreachable: the format gate refuses before validation')
+      }
+
+      saveImage(_input: SaveImageAttachment): Promise<ImageAttachmentRef> {
+        throw new Error('unreachable: the format gate refuses before save')
+      }
+
+      readImage(_ref: ImageAttachmentRef): Promise<StoredImageAttachment> {
+        throw new Error('unreachable in this test')
+      }
+    }
+    await writeFile(join(dir, 'red.gif'), PNG_1X1)
+    const ctx = await setup({ attachments: false })
+    await ctx.plugin(NoGifStore)
+    // The model is told what the deployment carries, so a refused format is
+    // never advertised as readable in the first place.
+    expect(ctx.tools.schemas().find(schema => schema.name === 'read_image')?.description)
+      .toContain('Read a PNG/JPEG/WebP file')
+    const result = await readImage(ctx, { file_path: 'red.gif' }, agentOn('vision-model'))
+    expect(result.isError).toBe(true)
+    expect(text(result)).toContain('this deployment does not accept image/gif images')
+    expect(text(result)).toContain('convert it to PNG/JPEG/WebP')
   })
 })
 

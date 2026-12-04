@@ -11,16 +11,30 @@ export interface DetectedImage {
   height: number
 }
 
-const MEDIA_TYPES: Readonly<Record<string, ImageMediaType>> = {
-  png: 'image/png',
-  jpeg: 'image/jpeg',
-  webp: 'image/webp',
-  gif: 'image/gif',
-}
+/**
+ * Raster formats this backend can decode, in the order deployments list them.
+ * The byte detector below is derived from this tuple, so adding a format here is
+ * the whole change: `Config.mediaTypes` and every refusal message follow it.
+ */
+export const SUPPORTED_IMAGE_MEDIA_TYPES = [
+  'image/png',
+  'image/jpeg',
+  'image/webp',
+  'image/gif',
+] as const satisfies readonly ImageMediaType[]
+
+/**
+ * Sharp reports a format name that is the media type's subtype for every
+ * supported raster, so the detector table is the tuple re-keyed rather than a
+ * second list to keep in step.
+ */
+const MEDIA_TYPES: ReadonlyMap<string, ImageMediaType> = new Map(
+  SUPPORTED_IMAGE_MEDIA_TYPES.map(mediaType => [mediaType.slice('image/'.length), mediaType]),
+)
 
 async function imageMetadata(image: Sharp): Promise<DetectedImage> {
   const metadata = await image.metadata()
-  const mediaType = MEDIA_TYPES[metadata.format as string]
+  const mediaType = MEDIA_TYPES.get(metadata.format)
   if (mediaType === undefined) {
     throw new AttachmentError('Unsupported or malformed image data.', 'INVALID_IMAGE')
   }
