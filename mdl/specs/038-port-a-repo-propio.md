@@ -33,7 +33,7 @@ Las ocho decisiones se tomaron antes de escribir esta especificación, comparand
 
 ## Alcance
 
-- Repositorio nuevo con la historia completa y los mismos SHA, más `LICENSE`, `THIRD_PARTY_NOTICES.md` y una nota de procedencia con el repo y el commit de origen en el `README`.
+- Repositorio nuevo, privado, con la historia completa y los mismos SHA, más `LICENSE`, `THIRD_PARTY_NOTICES.md` y una nota de procedencia con el repo y el commit de origen en el `README`.
 - Layout del repositorio nuevo: `apps/`, `packages/`, `plugins/`, `vendor/`, `native/`, `docker/` (antes `mdl/docker/`), `specs/` (antes `mdl/specs/`), `docs/`, `examples/`, `.agents/notes/implemented/`, y en la raíz `PRODUCT_SPEC.md`, `ROADMAP.md`, `VPS_HANDOFF.md`, `AGENTS.md` y `README.md`.
 - Borrado del grupo A: `packages/acp`, `packages/sdk`, `packages/hooks`, `packages/lsp`, `packages/e2b`, los subagentes externos (`subagent-claude-code`, `subagent-codex`, `subagent-acp`, `subagent-dsh-sdk`), los tres paquetes de `examples/` que son demos, `cordis-plugin-logger-console`, `session-persistence-sqlite`, `storage-sqlite`, `python/` y `website/`.
 - Borrado del grupo B: `packages/bundle/headless`, `pwsh-local`, `pwsh-sandbox`, `tool-pwsh`, `terminal`, `terminal-bash`, `tool-bash-persistent`, `tmux-context`, `schedule`, `tool-str-replace-editor`, `llm-mock-server` y `loader-smoke`, con la composición reescrita para un perfil único `web`.
